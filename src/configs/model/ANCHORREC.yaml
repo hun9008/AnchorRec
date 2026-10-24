@@ -1,24 +1,26 @@
+# AnchorRec with stochastic MM-anchor alignment.
+# Dataset-specific settings are loaded from configs/dataset/<dataset>.yaml.
 embedding_size: 64
-n_ui_layers: 2
-n_layers: [1, 2, 3]
-
-learning_rate_scheduler: [0.96, 50]
-lambda_coeff: 0.9
-lambda_weight: [0.001, 0.01, 0.1]
-
-knn_k: [10]
-
-learning_rate: [0.005,0.003,0.001,0.0007,0.0005,0.0003,0.0001]
-aal_loss: [0, 0.0001,0.001,0.01, 0.1, 1]
-
-amp_loss: [0, 0.0001,0.001,0.01,0.1, 1]
-
-ui_cosine_loss_weight: 0.01
-ui_cosine_loss: True
-
-recover_lambda: 0.0005
-recon_weight: 0.001
-
-tau_weight: [0, 0.05, 0.1, 0.25, 0.5, 1]
-
-hyper_parameters: ["lambda_weight","aal_loss","learning_rate","n_layers","knn_k","amp_loss", "tau_weight"]
+knn_k: 10
+is_sparse: true
+fusion_mode: red
+structural_weight: 0.0
+tau: 0.2
+cl_weight: 0.0
+reg_weight: 5e-8
+alignment_unique_items: true
+alignment_unique_users: true
+preserve_mode: anchorrec_mp
+learning_rate: 0.001
+train_batch_size: 2048
+eval_batch_size: 1024
+data_path: ./data/
+save_recommended_topk: false
+checkpoint_dir: saved
+recommend_topk: recommend_topk/
+projected_layernorm: true
+projected_rmsnorm: true
+alignment_detach_prob: 0.5
+alignment_policy_seed: 999
+hyper_parameters: []
+ablation: full
