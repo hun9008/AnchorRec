@@ -1,10 +1,3 @@
-"""Self-contained stochastic MM-anchor AnchorRec model.
-
-The only project model dependency is GeneralRecommender. For every epoch,
-MM-ID, MM-V, and MM-T independently stop the MM-side gradient with probability
-alignment_detach_prob. Architecture and objectives otherwise match AnchorRec.
-"""
-
 import os
 import numpy as np
 import scipy.sparse as sp
@@ -71,10 +64,6 @@ class AnchorRec(GeneralRecommender):
         if self.mm_feat is None and not self.uses_generated_mm():
             raise ValueError("MM feature is required")
 
-        # Subclasses may replace the external joint feature with a V/T-derived
-        # feature.  The returned tensor is only the initialization snapshot
-        # used by the fixed MM KNN graph; forward() calls
-        # project_mm_features() so a learnable generator remains trainable.
         mm_initial_feature = self.initialize_mm_feature(config)
 
         # User-item interaction graph
@@ -421,13 +410,7 @@ class AnchorRec(GeneralRecommender):
         return sum(item_losses) + sum(user_losses)
 
     def anchorrec_mp_loss(self, views, pos_items):
-        """AnchorRec Gram loss with current features, duplicates and diagonal.
 
-        Predictions are unnormalized branch dot products. Targets are raw-feature
-        cosine similarities. The Frobenius norm is NOT squared or an MSE.
-        As in AnchorRec, raw features share storage with trainable embeddings.
-        Recompute targets each batch and detach only the similarity matrices.
-        """
         weighted_losses = []
         for modality, view, feature in zip(
                 MODALITIES, views, (self.v_feat, self.t_feat, self.mm_feat)):
@@ -501,8 +484,6 @@ class AnchorRec(GeneralRecommender):
         self.restore_user_e, self.restore_item_e = self.forward(test=True)
         user_embeddings = self.restore_user_e[users]
         return torch.matmul(user_embeddings, self.restore_item_e.transpose(0, 1))
-
-
 
 # Support the existing uppercase model selector.
 ANCHORREC = AnchorRec
