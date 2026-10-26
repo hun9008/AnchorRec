@@ -410,13 +410,15 @@ class AnchorRec(GeneralRecommender):
         return sum(item_losses) + sum(user_losses)
 
     def anchorrec_mp_loss(self, views, pos_items):
-
+        """Match branch and feature cosine similarities, normalizing only for MP."""
         weighted_losses = []
         for modality, view, feature in zip(
                 MODALITIES, views, (self.v_feat, self.t_feat, self.mm_feat)):
             if modality not in self.active_modalities:
                 continue
-            embedding = view[self.n_users:][pos_items]
+            embedding = F.normalize(
+                view[self.n_users:][pos_items], p=2, dim=1, eps=1e-12
+            )
             target = build_sim(feature[pos_items])
             residual = embedding @ embedding.T - target.detach()
             loss = torch.norm(residual, p=2) / len(pos_items)
