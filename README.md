@@ -1,4 +1,4 @@
-# Anchored Alignment: Preventing Positional Collapse in Multimodal Recommender Systems
+# AnchorRec: Semantics-guided Alignment with Modality Preservation for Multimodal Recommendation
 
 ## Code Introduction
 
